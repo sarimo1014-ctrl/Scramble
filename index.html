@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Scrambled</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#0f172a;
+      --primary:#2563eb;
+      --glass: rgba(255,255,255,0.6);
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#fbfdff, var(--bg));
+      font-family:system-ui, -apple-system, "Helvetica Neue", "Inter", "Noto Sans JP", sans-serif;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      color:var(--accent);
+      -webkit-touch-callout:none;
+      -webkit-user-select:none;
+      user-select:none;
+    }
+
+    /* Header */
+    header{
+      position:sticky;
+      top:0;
+      z-index:1200;
+      background:var(--card);
+      padding:10px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow:0 6px 18px rgba(2,6,23,0.06);
+    }
+    .brand{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .logo{
+      width:44px; height:44px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg,#1e40af,#60a5fa);
+      color:white; font-weight:700; font-size:18px;
+      box-shadow:0 6px 20px rgba(37,99,235,0.14);
+    }
+    .app-title{ font-weight:700; font-size:16px; letter-spacing:-0.2px;}
+    .app-sub{ font-size:12px; color:var(--muted); margin-top:2px; }
+
+    /* Layout */
+    .container-app{
+      max-width:980px;
+      margin:14px auto;
+      padding:12px;
+    }
+    .panel{
+      background:var(--card);
+      border-radius:14px;
+      padding:14px;
+      box-shadow:0 8px 30px rgba(2,6,23,0.04);
+      margin-bottom:12px;
+    }
+
+    /* controls */
+    .btn-icon{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px; border-radius:12px; border:none;
+      background:transparent; color:var(--accent);
+    }
+    .btn-primary-strong{
+      background:linear-gradient(90deg,var(--primary),#3b82f6);
+      color:white; border-radius:12px; padding:10px 14px; font-weight:700;
+      box-shadow:0 10px 30px rgba(37,99,235,0.16);
+      border:none;
+    }
+
+    .grid-two{
+      display:grid; grid-template-columns: 1fr 1fr; gap:12px;
+    }
+
+    /* question */
+    .question-card{
+      border-radius:12px;
+      padding:14px;
+      background:linear-gradient(180deg,#ffffff,#fbfdff);
+      border:1px solid rgba(2,6,23,0.02);
+    }
+    .english{
+      font-size:18px; font-weight:700; line-height:1.45;
+      margin-bottom:6px;
+    }
+    .japanese{
+      color:var(--muted); font-size:13px; margin-bottom:10px;
+    }
+    input[type="text"]{
+      width:100%; padding:12px 14px; font-size:16px; border-radius:10px;
+      border:1px solid rgba(2,6,23,0.06);
+    }
+    .hint-text{ color:#9ca3af; font-size:13px; margin-top:8px; }
+
+    /* list */
+    .list-table{ width:100%; border-collapse:collapse; font-size:14px; }
+    .list-table th, .list-table td{ padding:10px 8px; border-bottom:1px solid rgba(2,6,23,0.03); text-align:left; vertical-align:top; }
+    .muted{ color:var(--muted); font-size:13px; }
+
+    /* footer */
+    footer{ text-align:center; color:var(--muted); font-size:12px; margin-top:12px; }
+
+    /* responsive mobile focus */
+    @media (max-width:720px){
+      .grid-two{ grid-template-columns: 1fr; }
+      .app-title{ font-size:15px; }
+      .english{ font-size:16px; }
+      header{ padding:10px; }
+      .btn-primary-strong{ padding:10px 12px; font-size:14px; }
+      input[type="text"]{ font-size:16px; padding:12px; }
+      .logo{ width:44px; height:44px; font-size:16px;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <div class="app-title">Scrambled</div>
+        <div class="app-sub">Cloze Practice (878–1121)</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn-icon" id="btn-home" title="Home"><i class="fa-solid fa-house"></i></button>
+      <button class="btn-icon" id="btn-list" title="List"><i class="fa-solid fa-list"></i></button>
+      <button class="btn-icon" id="btn-export" title="Export progress"><i class="fa-solid fa-file-export"></i></button>
+      <label class="btn-icon" title="Import progress"><i class="fa-solid fa-file-import"></i>
+        <input id="import-file" type="file" accept="application/json" style="display:none" />
+      </label>
+    </div>
+  </header>
+
+  <main class="container-app">
+    <!-- HOME (minimal) -->
+    <section id="view-home" class="panel">
+      <div class="grid-two">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn-primary-strong" id="quick-10"><i class="fa-solid fa-play"></i> 10問</button>
+          <button class="btn-primary-strong" id="quick-20"><i class="fa-solid fa-play"></i> 20問</button>
+          <button class="btn-primary-strong" id="quick-all"><i class="fa-solid fa-play"></i> 全問</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:8px;">
+            <select id="mode-select" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(2,6,23,0.04);">
+              <option value="10">10問</option>
+              <option value="20">20問</option>
+              <option value="all">全問</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:6px;padding-left:6px;">
+              <input type="checkbox" id="rand-check" checked /> <span class="muted">ランダム</span>
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="range-start" placeholder="開始番号 (例: 878)" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(2,6,23,0.04)"/>
+            <input id="range-end" placeholder="終了番号 (例: 1121)" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(2,6,23,0.04)"/>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-primary-strong" id="start-challenge" style="flex:1;"><i class="fa-solid fa-bolt"></i> 開始</button>
+            <button class="btn-icon" id="start-weak" title="苦手特訓"><i class="fa-solid fa-magnet"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHALLENGE -->
+    <section id="view-challenge" class="panel" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:700" id="challenge-title">ラウンド 1 — 問題 1 / 10</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-icon" id="toggle-translation" title="訳の表示/非表示"><i class="fa-solid fa-eye"></i></button>
+          <button class="btn-icon" id="hint-button" title="ヒント"><i class="fa-solid fa-lightbulb"></i></button>
+          <button class="btn-icon" id="abort-challenge" title="中断"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="question-card">
+          <div class="english" id="q-english">English sentence</div>
+          <div class="japanese" id="q-japanese">和訳</div>
+          <div style="margin-top:8px;">
+            <input type="text" id="answer-input" placeholder="" autocomplete="off" autocorrect="off" autocapitalize="off" />
+            <div class="hint-text" id="hint-text" style="display:none;"></div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn-primary-strong" id="submit-answer" style="flex:1;"><i class="fa-solid fa-check"></i> 解答</button>
+              <button class="btn-icon" id="show-mistakes" title="このターンの間違い"><i class="fa-solid fa-list"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div id="mistake-list" class="muted">まだ間違いはありません</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIST (full) -->
+    <section id="view-list" class="panel" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-weight:700">問題一覧</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-icon" id="export-csv"><i class="fa-solid fa-download"></i></button>
+        </div>
+      </div>
+
+      <div style="max-height:60vh; overflow:auto;">
+        <table class="list-table" id="questions-table">
+          <thead>
+            <tr><th style="width:68px">No</th><th style="width:280px">和文</th><th>英文</th><th style="width:120px">解答</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>Scrambled — ローカル動作</footer>
+  </main>
+
+  <!-- Full dataset and logic -->
+  <script>
+  // ==========================
+  // 全244問（878〜1121）
+  // ==========================
+  const QUESTIONS = [
+{ number: 878, japanese: "私は駅で2時間待ったが,彼は現れなかった。", english: "I waited for two hours at the station but he didn’t (  )(  )", answer: "show up" },
+{ number: 879, japanese: "彼はいつも遅れる。昨日は6時まで現れなかった。", english: "He's always late. Yesterday he didn't (  )(  ) until six", answer: "turn up" },
+{ number: 880, japanese: "1861年にアメリカで南北戦争が起こった。", english: "In 1861 the Civil War broke( )in America.", answer: "out" },
+{ number: 881, japanese: "自転車が故障したので、授業に間に合わなかった。", english: "I couldn't arrive at class on time because my bicycle had broken ", answer: "down" },
+{ number: 882, japanese: "会議は4時に散会した。", english: "The meeting broke ( )at four.", answer: "up" },
+{ number: 883, japanese: "学校での事故はどのように起きたのですか。", english: "How did the accident at school come ( )", answer: "about" },
+{ number: 884, japanese: "彼の新作小説は来月出版される。", english: "His new novel will come( )next month.", answer: "out" },
+{ number: 885, japanese: "意識が回復すると,彼は自宅のベッドに横たわっていた。", english: "when he( )to,he found himself lying on his bed at home.", answer: "came" },
+{ number: 886, japanese: "食糧の供給が続く限り、 ここにとどまりなさい。", english: "stay here as long as the food supply holds( )", answer: "out" },
+{ number: 887, japanese: "この文字の色を黄色に変えて目立たせたらどう?", english: "why not change the font color here into yellow and make it (  )(  )?", answer: "stand out" },
+{ number: 888, japanese: "最もばかげた考えが、長い目で見れば、最も興味深くて役に立つ考えであると、わかるこがよくある。", english: "The craziest ideas often (  )(  ) to be the most interesting and useful ones in the long run", answer: "turn out" },
+{ number: 889, japanese: "　だれかがしゃべっているときに、口をはさむべきではない。", english: "You should not cut(  ) when someone else is talking", answer: "in" },
+{ number: 890, japanese: "私たちの会話に割り込まないでください。", english: "Please don’t (  )in on our conversation.", answer: "break" },
+{ number: 891, japanese: "祖父は、私が10歳のときに亡くなりました。", english: "My grandfather (  )away when I was 10 years old.", answer: "passed" },
+{ number: 892, japanese: "私は今晩外食して、夜遅くまで起きていたい。", english: "Ⅰwould like to eat out and ( ) up late tonight.", answer: "stay" },
+{ number: 893, japanese: "気をつけろ！茂みにヘビがいるぞ", english: "Watch ( )! There is a snake in the bush.", answer: "out" },
+{ number: 894, japanese: "まもなく乾季が始まるでしょう。", english: "The dry season will(  )( )soon.", answer: "set in" },
+{ number: 895, japanese: "彼は朝の4時に出発した 。", english: "He( )out at four in the  morning.", answer: "set" },
+{ number: 896, japanese: "時限爆弾が爆発し5人が負傷した。", english: "The time bomb went( )and five people were injured.", answer: "off" },
+{ number: 897, japanese: "私たちの飛行機は12時ちょうどに離陸し、ケネディ空港に定刻に着陸した。", english: "Our plane took ( ) at exactly twelve o’clock, and landed on time at Kennedy Airport.", answer: "off" },
+{ number: 898, japanese: "その大きな車は信号で止まった。", english: "The big car pulled ( ) at the traffic light.", answer: "up" },
+{ number: 899, japanese: "IT は私たちの生活に大きな変化を引き起こした 。", english: "Information technology has ( )( ) a great change in our lives", answer: "brought about" },
+{ number: 900, japanese: "彼女は自分の子供たちを、たくさんの愛情を込めて育てている", english: "She ( ) ( ) her children with a lot of love", answer: "brings up" },
+{ number: 901, japanese: "彼は出発を遅らせるもっともな言い訳をでっちあげた。", english: "He made ( ) a good excuse for putting off his departure.", answer: "up" },
+{ number: 902, japanese: "ジョンは非常に速く英語をしゃべったので、我々は何を言ったのか理解できなっかった。", english: "John spoke English so fast that we couldn’t ( ) out what he said.", answer: "make" },
+{ number: 903, japanese: "私は彼女が言おうとしていることが理解できなかった。", english: "I couldn't ()( )what she was trying to say.", answer: "figure out" },
+{ number: 904, japanese: "トムは親切にも駅まで友達を迎えに行った。", english: "It is nice of Tom to have picked ( ) his friends at the station.", answer: "up" },
+{ number: 905, japanese: "ケイトは5つのきれいな桃を選んだ。", english: "Kate picked ( ) five beautiful peaches", answer: "out" },
+{ number: 906, japanese: "彼はアフリカへ行ったきり戻ってこなかった。", english: "He went to Africa never to return; he was ( ) ( ) for dead.", answer: "given up" },
+{ number: 907, japanese: "知らない単語は辞書で調べるべきです。", english: "Unknown words should be ( ) ( ) in a dictionary", answer: "looked up" },
+{ number: 908, japanese: "計画を立てることは簡単だが、それを実行することは難しい。", english: "It is easy lo make plans, but difficult to ( ) them out.", answer: "carry" },
+{ number: 909, japanese: "私は一人でその調査を続けようとした。", english: "I tried to carry ( ) the investigation on my own.", answer: "on" },
+{ number: 910, japanese: "彼らは生活費を切りつめたほうがよい", english: "They had better cut ( ) their living expenses.", answer: "down" },
+{ number: 911, japanese: "私は一人で電車に傘を置き忘れた。", english: "I ()my umbrella ( ) in the train.", answer: "left behind" },
+{ number: 912, japanese: "この2行は削除すべきだ。", english: "These two lines should be left ( ).", answer: "out" },
+{ number: 913, japanese: "その国で内戦が起こる可能性を否定することはできない。", english: "We cannot (   ) out the possibility that civil war will break out in that country.", answer: "rule" },
+{ number: 914, japanese: "彼はあまり速く話すので何を言っているのかわからない。", english: "He speaks so fast that I can’t ( ) ( ) what he says.", answer: "take in" },
+{ number: 915, japanese: "プロジェクトが始まったら、彼女が責任を引き受けるだろう。", english: "She will () ( ) the responsibility if they start the project.", answer: "take on" },
+{ number: 916, japanese: "彼は父親の事業を受け継いだ。", english: "He (  ) ( ) his fathers business.", answer: "took over" },
+{ number: 917, japanese: "お時間をすっかり取ってしまってごめんなさい。", english: "I'm sorry I’ve ( ) ( ) so much of your time.", answer: "taken up" },
+{ number: 918, japanese: "彼女はそのダイヤの指輪を見せびらかした。", english: "She () ( ) the diamond ring.", answer: "showed off" },
+{ number: 919, japanese: "その会社はおよそ200人の労働者を一時解雇した。", english: "The company ( ) ( ) some two hundred workers.", answer: "laid off" },
+{ number: 920, japanese: "彼は毎月一定額を預金することにしていた。", english: "He made it a rule to put () a certain sum every month.", answer: "aside" },
+{ number: 921, japanese: "すべてのものをきちんと片づけなさい。", english: "( ) everything ( ) neatly.", answer: "Put away" },
+{ number: 922, japanese: "今日できることを明日まで延ばすな。", english: "Don't put ( _) till tomorrow what you can do today.", answer: "off" },
+{ number: 923, japanese: "出かけるときはコートを着て行きなさい。今日は本当に寒いから。", english: "You'd better ( ) ( ) a coat when you go out It's really cold today.", answer: "put on" },
+{ number: 924, japanese: "すてきなドレスですね。試着しても構いませんか。", english: "I like this dress. May try it ( )?", answer: "on" },
+{ number: 925, japanese: "子供たちが泣き止まないので、疲れ果ててしまった。", english: "The children wore us ( ) with their constant screaming and crying.", answer: "out" },
+{ number: 926, japanese: "この書類の最後の行にあなたの名前を書いてください。", english: "() ( ) your name on the last line of this document.", answer: "Put down" },
+{ number: 927, japanese: "ジョンは怒りを抑え、けんかを避けることができた。", english: "John was able to ( ) ( ) anger and avoid a fight.", answer: "hold back" },
+{ number: 928, japanese: "政府は失業問題を調査するために委員会を設立した。", english: "The government ( ) ( ) a commission to inquire into the problem of unemployment.", answer: "set up" },
+{ number: 929, japanese: "私を見送りにわざわざ駅まで来てくれてありがとう。", english: "It's nice of you to come all the way to the station to ( ) ( )( ).", answer: "see me off" },
+{ number: 930, japanese: "明日の朝、作文を提出しなければならない。", english: "I need to hand ( ) the essay tomorrow moring", answer: "in" },
+{ number: 931, japanese: "その学生は、2週間後にやっと宿題を提出した。", english: "Two weeks later the student finally ( ) ( ) the homework.", answer: "turned in" },
+{ number: 932, japanese: "彼女はテレビをつけた。", english: "She () () the TV.", answer: "turned on" },
+{ number: 933, japanese: "彼女はつけっぱなしの明かりを全文消した。", english: "She turned ( ) all the lights which had been left on.", answer: "off" },
+{ number: 934, japanese: "消防士たちはすぐにその火事を消し止めるだろう。", english: "The fire fighters will put ( ) the fire soon.", answer: "out" },
+{ number: 935, japanese: "市長は委員からの提案を拒絶した。", english: "The mayor turned () the proposal by the committee member.", answer: "down" },
+{ number: 936, japanese: "英語の先生はその問題を解くのに私たちに５分時間を与えた。", english: "The English teacher gave us five minutes to ( ) out the problem.", answer: "work" },
+{ number: 937, japanese: "これらの大きな古い家を維持するのは難しい。", english: "It is difficult to ( ) ( ) big old houses like these.", answer: "keep up" },
+{ number: 938, japanese: "天気が悪くて、遠足は取りやめになった。", english: "Our school trip was ( ) off because of bad weather", answer: "called" },
+{ number: 939, japanese: "彼は以前の上司に電話をした。", english: "He () ( ) his former boss.", answer: "called up" },
+{ number: 940, japanese: "ボブはまた私を失望させた。", english: "Bob ( ) me down again.", answer: "let" },
+{ number: 941, japanese: "「気分が全くすぐれない。ひどい頭痛がするんだ」「今日1日休みにしたら？」", english: "“I don’t feel well at all. I’ve got an awful headache.” “Why don’t you take a ( )( ) today?”", answer: "day off" },
+{ number: 942, japanese: "助けが必要な時は、助けを求めることを恐れるな。", english: "Don't be afraid of () for help when it is needed.", answer: "asking" },
+{ number: 943, japanese: "妹が病気の時、両親が彼女の世話をした。", english: "When my sister was sick, my parents looked ( ) her.", answer: "after" },
+{ number: 944, japanese: "彼ほど名声が好きな人はいない。", english: "No other man ( )( ) fame as much as he does.", answer: "care for" },
+{ number: 945, japanese: "キーが見つからない、探すのを手伝ってくれませんか。", english: "I can’t find my keys. Could you help me (  ) ( ) them?", answer: "look for" },
+{ number: 946, japanese: "彼女は、スポーツが好きだという点で彼女の母親に似ている。", english: "She takes ( ) her mother in that she is fond of sports.", answer: "after" },
+{ number: 947, japanese: "委員会はその災害の原因を調査する予定だ。", english: "The committee will (   )  (  )the cause of the disaster.", answer: "look into" },
+{ number: 948, japanese: "私は提出前にいつも宿題にざっと目を通す。", english: "I always ( ) ( ) my homework before I turn it in.", answer: "look over" },
+{ number: 949, japanese: "クラスのみんなが彼のことを好きになった。", english: "Everyone in the class ( ) ( ) him at once.", answer: "took to" },
+{ number: 950, japanese: "先生はジャックに学校を休んだ理由を説明するようになった。", english: "The teacher asked Jack to account ( ) his absence from school.", answer: "for" },
+{ number: 951, japanese: "彼の演説は、さらに彼の名声を高めた。", english: "His speech () ( ) his reputation.", answer: "added to" },
+{ number: 952, japanese: "夜ふかしの連続が私の体にこたえ始めてきた。", english: "A succession of late nights are beginning to () ( ) my health.", answer: "tell on" },
+{ number: 953, japanese: "君はこのようなむだ使いの責任を取らせないければならないだろう。", english: "You will have to answer () this waste.", answer: "for" },
+{ number: 954, japanese: "断ったのに、彼はどうしても私にそこへ行くようにと言ってきかなかった。", english: "In spite of my refusal he insisted ( ) ( ) going there.", answer: "on my(me)" },
+{ number: 955, japanese: "私はやめさせようとしたが、メアリはーはあくまで本当のことを言うと言い張った。", english: "Mary ( ) in telling the truth though I tried to stop her.", answer: "persisted" },
+{ number: 956, japanese: "彼女は詳細を調べもせずに自分の意見に固執した。", english: "She ( )( ) her view without examining the details.", answer: "stuck to" },
+{ number: 957, japanese: "伝統的な性別による役割に固執する人は男性にも女性にも多い。", english: "There are many men and women who () to traditional sex roles.", answer: "cling" },
+{ number: 958, japanese: "「TPPは何を表しますか」「環太平洋パートナーシップです」", english: "“What does TPP stand ( )?” “It’s Trans-Pacific Partnership.”", answer: "for" },
+{ number: 959, japanese: "私たちは最後まで彼の味方をするつもりです。", english: "We will ( ) ( ) him to the last.", answer: "stand by" },
+{ number: 960, japanese: "外国語をマスターするには忍耐が必要である。", english: "Mastering a foreign language ( ) for patience.", answer: "calls" },
+{ number: 961, japanese: "私たちは昨日叔父を訪ねて、楽しく過ごした。", english: "We called ( ) our uncle yesterday and had a good time.", answer: "on" },
+{ number: 962, japanese: "その列車事故で多くの犠牲者が出た。", english: "The train accident resulted ( ) many victims.", answer: "in" },
+{ number: 963, japanese: "その戦争は間違った政策から起こった。", english: "The war resulted ( ) mistaken policies.", answer: "from" },
+{ number: 964, japanese: "幸福は満足することにある。", english: "Happiness ( ) in contentment.", answer: "consists" },
+{ number: 965, japanese: "ラグビーチームは15人の選手で構成されている。", english: "A rugby team consists ( ) fifteen players", answer: "of" },
+{ number: 966, japanese: "どうやってこれらの本を手に入れたのですか。", english: "How did you come ( ) these books?", answer: "by" },
+{ number: 967, japanese: "昨晩、駅で偶然に恩師と出会った。", english: "I ran ( ) my former teacher at the station last night.", answer: "into" },
+{ number: 968, japanese: "私はその書店で、面白い本を偶然見つけた", english: "I came ( ) an interesting book at the bookstore.", answer: "across" },
+{ number: 969, japanese: "彼女は生活費をどんな男性にも頼りたくない。", english: "She doesn’t like to depend ( ) any man ( ) support.", answer: "on(upon) for" },
+{ number: 970, japanese: "彼は頼れる男ではない。", english: "He is not a man to ( ) on.", answer: "rely" },
+{ number: 971, japanese: "これからは、親の援助を当てにしないほうがいいよ。", english: "You had better not () on your parents' support from now on.", answer: "count" },
+{ number: 972, japanese: "彼女はアドバイスを友だちに求めた。", english: "She turned ( ) her friend for advice.", answer: "to" },
+{ number: 973, japanese: "あなたの成功は努力と運次第だ。", english: "Your success ( ) on your effort and luck", answer: "depends" },
+{ number: 974, japanese: "一流の芸術家たちは、扱いが難しいことがある。", english: "Top artists can sometimes be difficult to () ( ).", answer: "deal with" },
+{ number: 975, japanese: "あの店では肉と魚を扱っている。", english: "At that store they (d- ) ( ) fish and meat.", answer: "deal in" },
+{ number: 976, japanese: "君はとても疲れているから、子供たちをうまく扱う気力がないのだ。", english: "You are so tired you don't have the energy to () ( ) your children.", answer: "cope with" },
+{ number: 977, japanese: "政府は今年、大幅減税を目指している。", english: "The government aims ( ) a drastic tax reduction this year.", answer: "at" },
+{ number: 978, japanese: "コーヒーの代金はいくら払えばいいのですか。", english: "How much am I supposed to pay ( ) the coffee?", answer: "for" },
+{ number: 979, japanese: "税金についてのあなたの意見に賛成です。", english: "I agree() your opinion about the taxes.", answer: "with" },
+{ number: 980, japanese: "私たちの申し出に彼が喜んで同意してくれたのには驚いた。", english: "We were surprised at his willingness to agree ( ) our proposal.", answer: "to" },
+{ number: 981, japanese: "その店には、私に応対してくれる人は一人もいなかった。", english: "There was no one in the shop to wait ( ) me.", answer: "on(upon)" },
+{ number: 982, japanese: "患者は単に病気に気持ちが負けてしまうために死ぬことがよくある。", english: "Patients often die simply because they ( ) to their diseases.", answer: "yield" },
+{ number: 983, japanese: "いとこのボブは大学でフランス語を専攻した。", english: "My cousin Bob majored ( ) French in college.", answer: "in" },
+{ number: 984, japanese: "応募者の数は総計1万人になった。", english: "The number of applicants ( ) ( ) 10,000.", answer: "amounted to" },
+{ number: 985, japanese: "文明が発達すればするほど、人々はますます自然を切望する。", english: "The more civilization advances, the more people long ( ) nature.", answer: "for" },
+{ number: 986, japanese: "ビルは奨学金を申し込んだがうまくいかなかった。", english: "Bill () for a scholarship but he wasn't successful", answer: "applied" },
+{ number: 987, japanese: "頭痛を治すのに 1週間以上かかった。", english: "It took me more than a week to get ( ) my headache.", answer: "over" },
+{ number: 988, japanese: "税金還付を受けるためには、用紙にどのように必要事項を記入したらよいかを、親切な職員が丁寧に説明してくれた。", english: "A friendly clerk carefully explained how to ( ) out the forms to receive a tax refund.", answer: "fill" },
+{ number: 989, japanese: "今年のクリスマスは、金曜日にあたる。", english: "Christmas Day  ( ) a Friday this year.", answer: "falls on" },
+{ number: 990, japanese: "野生の動物をペットにする習慣はよくないと思う。", english: "I don't () ( ) the habit of turning wild animals into pets.", answer: "approve of" },
+{ number: 991, japanese: "研究者たちは成功する前に多くの困難を経験しました。", english: "The researchers  ( we)() many difficulties before they found success.", answer: "went through" },
+{ number: 992, japanese: "その男の子はサンタクロースがいると今でも思っている。", english: "The boy still believes () Santa Claus.", answer: "in" },
+{ number: 993, japanese: "彼は遠くに見える明かりに向かって進んだ。", english: "He ( ) () the light he saw in the distance.", answer: "made for" },
+{ number: 994, japanese: "1年間彼から便りがありません。", english: "I haven't heard ( ) him for a year.", answer: "from" },
+{ number: 995, japanese: "私はそれ以来、彼のうわさを耳にしていない。", english: "I have never heard ( ) him since then.", answer: "of" },
+{ number: 996, japanese: "彼女は欲しいものを手に入れることができた。", english: "She succeeded()() what she wanted.", answer: "in getting" },
+{ number: 997, japanese: "彼には家業を継いでくれる子供が一人もいない。", english: "He has no children to succeed (）the family business.", answer: "to" },
+{ number: 998, japanese: "サインが消えるまで喫煙は遠慮するようにと乗客は言われた", english: "Passengers were asked to (  ) from smoking until the sign went off", answer: "refrain" },
+{ number: 999, japanese: "昨晩、家に泥棒が押し入った。", english: "Robbers broke (）the house last night.", answer: "into" },
+{ number: 1000, japanese: "一部の新入生にとっては、大学での忙しい生活に順応するのが必ずしも簡単というわけではない。", english: "It is not always easy for some new students to () to the busy life at university", answer: "adapt (adjust)" },
+{ number: 1001, japanese: "その計画がうまく行くとはまったく思ってもみないことだった。", english: "It never () to me that the plan would work well.", answer: "occurred" },
+{ number: 1002, japanese: "この本なしではやっていけない。", english: "We cannot ( )( ) this book.", answer: "do without" },
+{ number: 1003, japanese: "私は車なしですまさなければならないだろう。", english: "I will have to dispense ( ) a car.", answer: "with" },
+{ number: 1004, japanese: "彼女は宝石箱を手放さなければならなかった。", english: "She had to ()( ) her jewel box.", answer: "part with" },
+{ number: 1005, japanese: "わずかな誤りでも致命的な惨事につながるかもしれない。", english: "The slightest mistake may  ( ) ( ) a fatal disaster.", answer: "lead to" },
+{ number: 1006, japanese: "そんなにたばこを吸い続けたら、がんで死ぬかもしれないよ。", english: "If you keep smoking so much, you may die ( ) cancer", answer: "of" },
+{ number: 1007, japanese: "医者を呼びにやりなさい。", english: "You must (s- ) ( ) the doctor.", answer: "send for" },
+{ number: 1008, japanese: "あなたのすばらしい指示のおかげで、私は大阪にとても速く着いた。", english: "Thanks to your great directions, I ( ) to Osaka very quickly.", answer: "got" },
+{ number: 1009, japanese: "知らない単語の意味を見つけるために辞書を参照してください。", english: "Please ( ) ( ) the dictionary to find the meaning of a word you don't know.", answer: "refer to" },
+{ number: 1010, japanese: "決して、力に訴えてはいけない。", english: "You must never ( ) ( ) violence.", answer: "resort to" },
+{ number: 1011, japanese: "彼女は家に帰るとすぐに昼食の準備に取りかかった。", english: "As soon as she got home, she ( ) ( ) preparing lunch.", answer: "set about" },
+{ number: 1012, japanese: "ナンシーはひどい風邪でこの数日苦しんでいる。", english: "Nancy has been suffering ( ) a bad cold for a few days.", answer: "from" },
+{ number: 1013, japanese: "外からの騒音に我慢できない。本当にいらいらする。", english: "I can’t put ( ) ( ) that noise from outside. That really makes me annoyed.", answer: "up with" },
+{ number: 1014, japanese: "この古くからの慣習は廃止すべきだ。", english: "We should do ( ) ( ) this old custom.", answer: "away with" },
+{ number: 1015, japanese: "彼女はその病院で思いやりのある看護師として尊敬された。", english: "She was ( ) ( ) ( ) as a considerate nurse at the hospital.", answer: "looked up to" },
+{ number: 1016, japanese: "単に貧しいからといって人を見下してはいけない。", english: "You should never ( ) ( ) ( ) a man merely because he is poor.", answer: "look down on" },
+{ number: 1017, japanese: "今朝1時間遅れて来たので、その埋め合わせをするために7時半まで働かなくてはなりません。", english: "Since T came in an hour later this morning, I have to work until 7:30 to ( ) ( ) for it", answer: "make up" },
+{ number: 1018, japanese: "私は人のいないところでその人たちを悪く言うのは好きではない。", english: "I don’t like speaking ( ) ( ) others behind their backs.", answer: "ill(badly) of" },
+{ number: 1019, japanese: "彼女は100メートル競走に出場します。", english: "She is going in ( ) the 100-meter race.", answer: "for" },
+{ number: 1020, japanese: "彼の期待に応えられませんでした。", english: "I couldn’t ( ) ( ) to his expectations.", answer: "live up" },
+{ number: 1021, japanese: "親は子供を擁護しなければならない。", english: "Parents need to stand ( ) ( ) their children.", answer: "up for" },
+{ number: 1022, japanese: "遠慮なく私のところに泊まってください。", english: "Please feel free to put ( ) at my place", answer: "up" },
+{ number: 1023, japanese: "治療を続けなさい。良くなってきていますから。", english: "Go ( ) ( ) the treatment It is doing you good.", answer: "on with" },
+{ number: 1024, japanese: "そろそろ仕事に取りかかる頃だよ", english: "It’s time you () down ( ) work.", answer: "got to" },
+{ number: 1025, japanese: "どうやってそんな良いアイデアを思いついたのですか。", english: "How did you come ( ) with such a nice idea?", answer: "up" },
+{ number: 1026, japanese: "急げばすぐに彼女に追いつくでしょう。", english: "You will soon catch ( ) ( ) her if you hurry.", answer: "up with" },
+{ number: 1027, japanese: "多くの人たちは、時勢に遅れないように新聞を読む。", english: "Many people read newspapers to ( ) up ( ) the times.", answer: "keep with" },
+{ number: 1028, japanese: "もし仕事をうまくやり終えられたら、長期の休暇をとるつもりだ。", english: "If I can get ( ) with my work, I'll take a long vacation.", answer: "through" },
+{ number: 1029, japanese: "メアリーはジムの家に立ち寄った。", english: "Mary dropped ( ) at Jim's house.", answer: "in(by)" },
+{ number: 1030, japanese: "マークは本当にいいやつです。他の人たちと仲良くやっている。", english: "Mark is a really nice guy. He ( ) along well with others.", answer: "gets" },
+{ number: 1031, japanese: "政府はテロリストの要求に屈することを拒んだ。", english: "The government refused to give ( ) to the demands of the terrorists.", answer: "in" },
+{ number: 1032, japanese: "その感動的なエピソードはしみじみ私の胸にこたえた。", english: "The touching episode ( ) home ( ) me.", answer: "came to" },
+{ number: 1033, japanese: "彼が運転するといつも、最後には道を間違える。", english: "Whenever he drives, we end up ( ) the wrong way.", answer: "taking" },
+{ number: 1034, japanese: "印刷全部が終わらないうちにインクがなくなるかもしれませんね。", english: "We might ( ) out of ink before we finish all this printing", answer: "run" },
+{ number: 1035, japanese: "ジュディーはその男をジャーナリストだと思った。", english: "Judy has ( ) the man for a journalist.", answer: "taken" },
+{ number: 1036, japanese: "もし色が気に入らなければ、他のものに交換できますよ。", english: "If you don't like the color you can ( ) it for a different one.", answer: "exchange" },
+{ number: 1037, japanese: "ご成功おめでとう。", english: "We all congratulate you ( ) your success.", answer: "on( upon)" },
+{ number: 1038, japanese: "姉は私の宿題を手伝ってくれた。", english: "My sister helped me ( ) my homework", answer: "with" },
+{ number: 1039, japanese: "私が成功できたのはあの人のおかげだ。", english: "I ( ) my success in life to him.", answer: "owe" },
+{ number: 1040, japanese: "私は部屋を姉と共有している。", english: "I(  ) the room ( ) my sister.", answer: "share with" },
+{ number: 1041, japanese: "弟は明朝、福岡を発ち新幹線で東京に向かいます。", english: "My brother is ( ) Fukuoka ( ) Tokyo by bullet train tomorrow morning.", answer: "leaving for" },
+{ number: 1042, japanese: "エレンは衣服にずいぶんお金を使います。", english: "Ellen spends a lot of money ( ) clothes.", answer: "on" },
+{ number: 1043, japanese: "その赤ちゃんはフランスの歴史上の名高い王にちなんで名付けられた。", english: "The baby was named ( ) a famous king in French history.", answer: "after (for)" },
+{ number: 1044, japanese: "太郎は今すべての時間と労力を英語の勉強に注いでいる", english: "Taro is now devoting all his time and energy( ) ( ) English.", answer: "to studying" },
+{ number: 1045, japanese: "彼はよく自分の失敗を不運のせいにする。", english: "He often attributes his failure ( ) bad luck", answer: "to" },
+{ number: 1046, japanese: "私はたいてい朝1時間走ります。今年の3月にマラソン大会に参加するつもりです。", english: "I usually run for an hour in the morning. I will take ( ) in a marathon this March.", answer: "part" },
+{ number: 1047, japanese: "彼女はいつも不平を言って、私をいらいらさせる。", english: "She gets ( ) my ( ) with her constant complaints.", answer: "on nerves" },
+{ number: 1048, japanese: "わざわざ荷物を持ってきていただかなくてもいいですよ。", english: "I don’t want you to ( ) out of ( ) ( ) to bring me the package.", answer: "go your way" },
+{ number: 1049, japanese: "彼はわざわざ駅への近道を教えてくれた。", english: "He took the () to show me the shorter way to the station.", answer: "trouble" },
+{ number: 1050, japanese: "あなたは自分の業績を誇りに思うべきです。", english: "You ought to take ( ) ( ) your achievement.", answer: "pride in" },
+{ number: 1051, japanese: "私は今日人ごみの中で旧友を見かけました。", english: "I caught ( ) of my old friend in the crowd today.", answer: "sight" },
+{ number: 1052, japanese: "私たちは、目的を見失わないように心がけなければならない。", english: "We must remember not to ( ) Sight ( ) our goal", answer: "lose of" },
+{ number: 1053, japanese: "あなたはこの辞書を大いに利用すべきだ", english: "You ought to ( ) much use of this dictionary,", answer: "make" },
+{ number: 1054, japanese: "彼は好天を利用して庭いじりをした。", english: "He took ( ) of the good weather to do some gardening.", answer: "advantage" },
+{ number: 1055, japanese: "あなたが寄付するお金は有効に利用されるだろう。", english: "The money you give will be put ( ) good ( ).", answer: "to use" },
+{ number: 1056, japanese: "他人の仕事のあら探しをするのは簡単だ。", english: "It is easy to find ( ) ( ) the work of others.", answer: "fault with" },
+{ number: 1057, japanese: "彼女は彼の手首をつかんだ。", english: "She took ( ) of his wrist", answer: "hold" },
+{ number: 1058, japanese: "彼女は客に腹を立てて大声を出した。", english: "She lost her ( ) with the customer and shouted at him", answer: "temper" },
+{ number: 1059, japanese: "あなたのふるまいは誤解を生むだろう。", english: "Your behavior will ( ) rise to misunderstanding.", answer: "give" },
+{ number: 1060, japanese: "彼女は元気な女の子を出産した。", english: "She ( ) birth to a healthy girl.", answer: "gave" },
+{ number: 1061, japanese: "彼は決して誘惑に負けなかった。", english: "He never gave () ( ) temptation.", answer: "way to" },
+{ number: 1062, japanese: "太陽発電の車が近いうちにガソリン車に取って代わってほしいと思う。", english: " I hope that solar-powered cars will take ( ) ( ) of gasoline engine cars before long.", answer: "the place" },
+{ number: 1063, japanese: "私が戻るまで，この手荷物を見ていてくれますか。", english: "Will you keep an ( ) on this baggage until I get back?", answer: "eye" },
+{ number: 1064, japanese: "ストライキが終わって、私たちは喜んでいる。", english: "We are glad that the strike has ( ) ( ) an end.", answer: "come to" },
+{ number: 1065, japanese: "成人になるまでタバコを吸うことはできません。", english: "You cannot smoke till you have ( ) of age.", answer: "come" },
+{ number: 1066, japanese: "君にはわれわれがどんなに心配していたか分かるはずがない。", english: "You can have ( ) ( ) how anxious we have been.", answer: "no idea" },
+{ number: 1067, japanese: "最近の気候は、農業生産に悪影響を及ぼすことになるだろう。", english: "The recent weather will have a bad effect ( ) agricultural production.", answer: "on" },
+{ number: 1068, japanese: "彼女は絵画には興味がないが、作曲は大いに楽しんでいる。", english: "She is not interested in painting but ( ) great delight in composing music.", answer: "takes" },
+{ number: 1069, japanese: "ジョギングは健康のためになる。", english: "Jogging will () you good", answer: "do" },
+{ number: 1070, japanese: "これらの本は若者たちに大きな害を与える。", english: "These books () young people great ( ).", answer: "do harm" },
+{ number: 1071, japanese: "お願いですから塩をとってくれませんか。", english: "Could you do me a ( ) and pass me the salt please?", answer: "favor" },
+{ number: 1072, japanese: "お願いをしてもよろしいでしょうか。", english: "Tam wondering if I could ask a favor ( ) you?", answer: "of" },
+{ number: 1073, japanese: "私たちはその詩を暗記するように言われた。", english: "We were told to learn the poem by ( ).", answer: "heart" },
+{ number: 1074, japanese: "今日は4時に帰らなければならないことを覚えておいて下さい。", english: "( )in ( ) that I have to leave at  o'clock today.", answer: "Keep mind" },
+{ number: 1075, japanese: "彼女が何を考えているのか彼には少しもわからなかった。", english: "He had no idea as to what she (h- ) in ( ).", answer: "had mind" },
+{ number: 1076, japanese: "メアリーとルーシーは、それほど共通点があるわけではないが、それでも良い友達だ。", english: "Mary and Lucy don’t have ( ) in ( ), but they are still great friends.", answer: "much common" },
+{ number: 1077, japanese: "あなたは、彼が若すぎるという事実を考慮しなければならない。", english: "You must take into () the fact that he is too young.", answer: "account" },
+{ number: 1078, japanese: "あらゆることを考慮に入れると、あなたはすぐ行くほうがよい。", english: "Taking all things into ( ) you had better go at once.", answer: "consideration" },
+{ number: 1079, japanese: "不意を打たれて、彼女はまったく何も言えなかった。", english: "( ) by surprise, she couldn’t say a word at all.", answer: "Taken" },
+{ number: 1080, japanese: "メンバー全員が彼女の意見を重んじた。", english: "All the members made ( ) ( ) her opinion.", answer: "much of" },
+{ number: 1081, japanese: "その国際会議は、今年日本で開催される。", english: "The international conference will(   )( ) in Japan this year.", answer: "take place" },
+{ number: 1082, japanese: "論文はゆっくり仕上げてはどうですか。", english: "Why don’t you take ( ) ( ) in finishing up your paper?", answer: "your time" },
+{ number: 1083, japanese: "彼女はただひまつぶしに読書をする。", english: "She reads books just to ( ) time.", answer: "kill" },
+{ number: 1084, japanese: "彼の言うことは私にはまったく理解できない。", english: "What he says just doesn’t make ( ) to me.", answer: "sense" },
+{ number: 1085, japanese: "マイクは自分の幼い子供たちの世話をした。", english: "Mike ( ) care of his young children", answer: "took" },
+{ number: 1086, japanese: "私は最近おじにあまり会わない。", english: "I don't see ( ) of my uncle lately.", answer: "much" },
+{ number: 1087, japanese: "皿洗いを手伝いましょうか。", english: "Can I help you ( ) the dishes?", answer: "do" },
+{ number: 1088, japanese: "ジョーンズさんはその知らせを聞いたとき、顔をしかめた。", english: "Miss Jones ( ) a face when she heard the news.", answer: "made(pulled)" },
+{ number: 1089, japanese: "体重を増やしたくなかったら、もっと運動すべきだ。", english: "You should do more exercise if you don’t want to ( ) ( ) weight.", answer: "put on" },
+{ number: 1090, japanese: "彼女は彼の顔をピシャッとたたいてやりたくなったが、思い直してやめた。", english: "She felt like slapping him in the face, but thought ( ) of it", answer: "better" },
+{ number: 1091, japanese: "少年たちがその歌手のヘアスタイルを冷やかした。", english: "The young boys ( )() of that singers hair style.", answer: "made fun" },
+{ number: 1092, japanese: "笑い者にされてうんざりしている。", english: "1 am sick of being made a fool ( ).", answer: "of" },
+{ number: 1093, japanese: "彼はあなたをからかっているだけですよ。", english: "He is just () your ( ).", answer: "pulling" },
+{ number: 1094, japanese: "彼女はレストランで何を注文するか決められない。", english: "At restaurants, she can never ( ) up her ( ) about what to order.", answer: "make mind" },
+{ number: 1095, japanese: "いくつかの重要な事実が調査の間に明らかにされた。", english: "Some important facts were brought to ( ) during the investigation.", answer: "light" },
+{ number: 1096, japanese: "支配人と連絡がとれましたか。", english: "Did you get ( ) ( ) with the manager?", answer: "in touch" },
+{ number: 1097, japanese: "ジョンは自分の思いどおりにしないと、とても腹を立てる。", english: "If John doesn't have his own ( ), he gets very angry.", answer: "way" },
+{ number: 1098, japanese: "しばらく黙っているのが一番よいと思った。", english: "I thought it best to hold my ( ) for the time being", answer: "tongue" },
+{ number: 1099, japanese: "ろうそくを吹き消す前に、息を吸っていっとき止めなさい。", english: "Before blowing out a candle, take a breath in and ( ) your breath.", answer: "hold" },
+{ number: 1100, japanese: "彼女は英語が急速に進歩した。", english: "She has ( ) rapid ( ) in English.", answer: "made progress" },
+{ number: 1101, japanese: "それから私たちは、徒歩で急な丘を下った。", english: "We then ( ) our way on foot down a steep hill.", answer: "made" },
+{ number: 1102, japanese: "だれも彼の言うことに注意を払っていなかったようです。", english: "Nobody seems to have (  )attention(  )what he said", answer: "paid to" },
+{ number: 1103, japanese: "これからあなたにお話することを注意して聞いてください。", english: "I hope you’ll take (  )(  )what I’m going to tell you", answer: "notice of" },
+{ number: 1104, japanese: "彼は退職するまで、教育において積極的な役割を果たした。", english: "He played an active (  )in education until  he retried", answer: "part" },
+{ number: 1105, japanese: "多くの日本人は、売日に神社や寺に初詣に行きます。", english: "Many Japanese people (  )a visit to shrines and temples on New Year’s day", answer: "pay" },
+{ number: 1106, japanese: "生計を立てることができればうれしいのだが。", english: "I’ll be glad when I can (  )a(  )", answer: "make living" },
+{ number: 1107, japanese: "健康でいるために早寝をするほうがよい。", english: "You had better keep early (  )", answer: "hours" },
+{ number: 1108, japanese: "彼女はいつも約束を守る。", english: "She always (  )her word", answer: "keeps" },
+{ number: 1109, japanese: "収支を合わせるのは決して容易なことではない", english: "It is never easy to make (  )meet", answer: "ends" },
+{ number: 1110, japanese: "私たちは昨夜また口げんかをしてしまったので、今日は口をきいていないんだよ。", english: "We had (  )again last night, so today we’re not speaking", answer: "words" },
+{ number: 1111, japanese: "「私の車をちょっと見てもらえませんか」「どうしましたか」", english: "“Will you (  ) a look at my car, please? “What’s the problem?”", answer: "have (take)" },
+{ number: 1112, japanese: "もう読まない本はできるだけ早く処分すべきだ。", english: "You should get ( ) ( ) the books that you no longer read as soon as possible.", answer: "rid of" },
+{ number: 1113, japanese: "私の手を離してはいけません。そうでないと迷子になりますよ。", english: "Don't ( ) go ( ) my hand, or you'll get lost.", answer: "let of" },
+{ number: 1114, japanese: "子供たちは海賊ごっこが好きです。", english: "The children like to make ( ) that they are pirates. 億", answer: "believe" },
+{ number: 1115, japanese: "十分ではなかったが、あるもので間に合わせなければならなかった。", english: "Though it wasn't enough, we had to make ( ) with what we had.", answer: "do" },
+{ number: 1116, japanese: "心配しないで。私が助けてあげるから。気楽にやりなさい。", english: "Don’t worry, I'll help you. Just ( ) it easy.", answer: "take" },
+{ number: 1117, japanese: "このチケットは1年間有効である。", english: "This ticket ( ) good for a year.", answer: "holds" },
+{ number: 1118, japanese: "映画が始まる前に、携帯電話の電源を必ず切ってください。", english: "Before the movie begins () ( ) your mobile phone is switched off.", answer: "make sure" },
+{ number: 1119, japanese: "あなたの才能をもってすれば、きっと芸能界で成功しますよ", english: "With your talent Tm sure you'll () it in the entertainment world.", answer: "make" },
+{ number: 1120, japanese: "ジョンが今持っているお金では必要額に足りない。", english: "The money John has now falls ( ) of what he needs.", answer: "short" },
+{ number: 1121, japanese: "カルシウムが不足すると、すぐにいらいらしてしまう。", english: "When we are running () of calcium, we tend to get irritated easily.", answer: "short" }
+  ];
+
+  // ==========================
+  // 内部状態 & ストレージ
+  // ==========================
+  const STORAGE_KEYS = { PROF: 'scrambled_prof_v1', MIST: 'scrambled_mist_v1' };
+  let proficiency = {}; // number -> 'easy'|'normal'|'hard'
+  let mistakesHistory = {}; // number -> count
+
+  function loadStorage(){
+    try{
+      const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROF) || '{}');
+      const m = JSON.parse(localStorage.getItem(STORAGE_KEYS.MIST) || '{}');
+      proficiency = p; mistakesHistory = m;
+    }catch(e){ proficiency={}; mistakesHistory={}; }
+  }
+  function saveStorage(){ localStorage.setItem(STORAGE_KEYS.PROF, JSON.stringify(proficiency)); localStorage.setItem(STORAGE_KEYS.MIST, JSON.stringify(mistakesHistory)); }
+
+  // helpers
+  function norm(s){ return (s||'').toString().trim().toLowerCase().replace(/\s+/g,' '); }
+  function shuffle(a){ const arr = a.slice(); for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+  function uniqueByNumber(arr){ const seen=new Set(); const out=[]; for(const x of arr){ if(!seen.has(Number(x.number))){ seen.add(Number(x.number)); out.push(x); } } return out; }
+
+  // UI elements
+  const el = {
+    home: document.getElementById('view-home'),
+    challenge: document.getElementById('view-challenge'),
+    list: document.getElementById('view-list'),
+    qEnglish: document.getElementById('q-english'),
+    qJapanese: document.getElementById('q-japanese'),
+    answerInput: document.getElementById('answer-input'),
+    hintText: document.getElementById('hint-text'),
+    mistakeList: document.getElementById('mistake-list'),
+    questionsTbody: document.querySelector('#questions-table tbody'),
+    challengeTitle: document.getElementById('challenge-title')
+  };
+
+  // current challenge state
+  let challengeState = null;
+
+  // render list
+  function renderList(){
+    const tbody = el.questionsTbody;
+    tbody.innerHTML = '';
+    for(const q of QUESTIONS){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${q.number}</td><td style="max-width:260px;white-space:normal;">${escapeHtml(q.japanese)}</td><td style="white-space:normal;">${escapeHtml(q.english)}</td><td>${escapeHtml(q.answer)}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function escapeHtml(s){ if(!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+  // show view
+  function showView(name){
+    el.home.style.display = (name==='home')?'block':'none';
+    el.challenge.style.display = (name==='challenge')?'block':'none';
+    el.list.style.display = (name==='list')?'block':'none';
+  }
+
+  // start challenge
+  function startChallengeFromUI(mode){
+    const start = parseInt(document.getElementById('range-start').value) || null;
+    const end = parseInt(document.getElementById('range-end').value) || null;
+    const rand = document.getElementById('rand-check').checked;
+    let pool = QUESTIONS.slice();
+    if(start || end){
+      pool = pool.filter(q=>{
+        const n = Number(q.number);
+        if(start && n < start) return false;
+        if(end && n > end) return false;
+        return true;
+      });
+    }
+    if(pool.length===0){ alert('指定範囲に問題が見つかりません'); return; }
+    if(mode !== 'all'){
+      const k = Number(mode);
+      pool = rand ? shuffle(pool).slice(0,k) : pool.slice(0,k);
+    } else {
+      pool = rand ? shuffle(pool) : pool.slice();
+    }
+    pool = uniqueByNumber(pool);
+    challengeState = { pool, total: pool.length, idx: 0, round: 1, roundMistakes: [] };
+    renderChallenge();
+    showView('challenge');
+  }
+
+  function startQuick(mode){
+    document.getElementById('mode-select').value = mode;
+    document.getElementById('rand-check').checked = true;
+    startChallengeFromUI(mode);
+  }
+
+  // render challenge
+  function renderChallenge(){
+    if(!challengeState) return;
+    const cur = challengeState.pool[challengeState.idx];
+    el.challengeTitle.textContent = `ラウンド ${challengeState.round} — 問題 ${challengeState.idx+1} / ${challengeState.total}`;
+    el.qEnglish.innerHTML = escapeHtml(cur.english);
+    el.qJapanese.innerHTML = escapeHtml(cur.japanese);
+    el.answerInput.value = '';
+    el.answerInput.placeholder = '';
+    el.hintText.style.display = 'none';
+    // mistakes summary
+    if(challengeState.roundMistakes.length){
+      el.mistakeList.innerHTML = challengeState.roundMistakes.map(m => `${m.number}: ${escapeHtml(m.english)} — あなた: "${escapeHtml(m.given||'')}" 正答: "${escapeHtml(m.answer)}"`).join('<br>');
+    } else {
+      el.mistakeList.textContent = 'まだありません';
+    }
+  }
+
+  // submit answer
+  function submitAnswer(){
+    if(!challengeState) return;
+    const cur = challengeState.pool[challengeState.idx];
+    const given = el.answerInput.value;
+    if(norm(given) !== norm(cur.answer)){
+      // record
+      challengeState.roundMistakes.push({...cur, given});
+      mistakesHistory[cur.number] = (mistakesHistory[cur.number]||0) + 1;
+      saveStorage();
+    }
+    if(challengeState.idx + 1 < challengeState.pool.length){
+      challengeState.idx++;
+      renderChallenge();
+    } else {
+      // end of round
+      if(challengeState.roundMistakes.length > 0){
+        // next round uses the mistakes
+        const nextPool = uniqueByNumber(challengeState.roundMistakes.map(m => QUESTIONS.find(q => Number(q.number) === Number(m.number)) || m));
+        challengeState.pool = nextPool;
+        challengeState.total = nextPool.length;
+        challengeState.idx = 0;
+        challengeState.round++;
+        challengeState.roundMistakes = [];
+        renderChallenge();
+      } else {
+        alert('このターンは完了しました。間違いはありませんでした！');
+        showView('home');
+      }
+    }
+  }
+
+  // hint
+  function showHint(){
+    if(!challengeState) return;
+    const cur = challengeState.pool[challengeState.idx];
+    const hint = String(cur.answer).split(/\s+/).map(w => w.charAt(0) || '').join(' ');
+    el.answerInput.placeholder = hint;
+    el.hintText.textContent = 'ヒント: ' + hint;
+    el.hintText.style.display = 'block';
+  }
+
+  // misc
+  function startFromWeak(){
+    const weakNums = Object.keys(proficiency).filter(k => proficiency[k] === 'hard').map(Number);
+    const popularMistakes = Object.keys(mistakesHistory).sort((a,b)=>mistakesHistory[b]-mistakesHistory[a]).slice(0,50).map(Number);
+    const setNums = new Set([...weakNums, ...popularMistakes]);
+    const pool = QUESTIONS.filter(q => setNums.has(Number(q.number)));
+    if(pool.length === 0){ alert('当前無い：不得意登録や誤答履歴がありません'); return; }
+    challengeState = { pool: uniqueByNumber(pool), total: pool.length, idx:0, round:1, roundMistakes: [] };
+    renderChallenge(); showView('challenge');
+  }
+
+  // export progress
+  function exportProgress(){
+    const payload = { proficiency, mistakesHistory, exportedAt: (new Date()).toISOString() };
+    const blob = new Blob([JSON.stringify(payload,null,2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'scrambled_progress.json'; a.click(); URL.revokeObjectURL(url);
+  }
+  function importProgress(file){
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try{
+        const data = JSON.parse(e.target.result);
+        if(data.proficiency) proficiency = data.proficiency;
+        if(data.mistakesHistory) mistakesHistory = data.mistakesHistory;
+        saveStorage();
+        alert('インポート完了');
+      }catch(err){
+        alert('インポート失敗');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // export CSV of questions
+  function exportCSV(){
+    const rows = QUESTIONS.map(q => [q.number, q.japanese, q.english, q.answer].map(c => '"' + String(c).replace(/"/g,'""') + '"').join(','));
+    const csv = ['number,japanese,english,answer', ...rows].join('\n');
+    const blob = new Blob([csv], { type:'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'questions_878_1121.csv'; a.click(); URL.revokeObjectURL(url);
+  }
+
+  // events
+  document.getElementById('btn-home').addEventListener('click', ()=> showView('home'));
+  document.getElementById('btn-list').addEventListener('click', ()=> { renderList(); showView('list'); });
+  document.getElementById('quick-10').addEventListener('click', ()=> startQuick('10'));
+  document.getElementById('quick-20').addEventListener('click', ()=> startQuick('20'));
+  document.getElementById('quick-all').addEventListener('click', ()=> startQuick('all'));
+  document.getElementById('start-challenge').addEventListener('click', ()=> startChallengeFromUI(document.getElementById('mode-select').value));
+  document.getElementById('start-weak').addEventListener('click', ()=> startFromWeak());
+  document.getElementById('hint-button').addEventListener('click', ()=> showHint());
+  document.getElementById('toggle-translation').addEventListener('click', ()=> {
+    const elj = document.getElementById('q-japanese');
+    elj.style.display = (elj.style.display === 'none') ? 'block' : 'none';
+  });
+  document.getElementById('submit-answer').addEventListener('click', ()=> submitAnswer());
+  document.getElementById('abort-challenge').addEventListener('click', ()=> { if(confirm('チャレンジを中断しますか？')) showView('home'); });
+  document.getElementById('export-csv').addEventListener('click', ()=> exportCSV());
+  document.getElementById('btn-export').addEventListener('click', ()=> exportProgress());
+  document.getElementById('import-file').addEventListener('change', (e)=> importProgress(e.target.files[0]));
+
+  // initial load
+  loadStorage();
+  renderList();
+  showView('home');
+
+  // allow Enter key to submit on answer input
+  document.getElementById('answer-input').addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') { e.preventDefault(); submitAnswer(); }
+  });
+
+  </script>
+</body>
+</html>
